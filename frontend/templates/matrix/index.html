@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Matrix Operations - Linear Algebra Explorer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Matrix Operations</h1>
+        <p class="text-muted">Enter matrix parameters, choose an operation, and inspect the step-by-step linear algebra derivation.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Matrix Inputs Section -->
+    <div class="col-xl-6">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow h-100">
+            <h4 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                <span>Input Settings</span>
+                <span class="badge bg-primary fs-6">A & B Setup</span>
+            </h4>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="operation-select" class="form-label fw-semibold">Choose Operation</label>
+                    <select class="form-select border-2" id="operation-select">
+                        <option value="addition" selected>Addition (A + B)</option>
+                        <option value="subtraction">Subtraction (A - B)</option>
+                        <option value="multiplication">Multiplication (A * B)</option>
+                        <option value="scalar_mult">Scalar Multiplication (k * A)</option>
+                        <option value="transpose">Transpose (Aᵀ)</option>
+                        <option value="determinant">Determinant |A|</option>
+                        <option value="trace">Trace (Tr(A))</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-none" id="scalar-input-container">
+                    <label for="scalar-input" class="form-label fw-semibold">Scalar Value (k)</label>
+                    <input type="text" class="form-control border-2" id="scalar-input" value="2" placeholder="e.g. 5, -1/2, 2.5">
+                </div>
+            </div>
+            
+            <hr class="my-4 opacity-25">
+            
+            <div class="row g-4">
+                <!-- Matrix A Controls -->
+                <div class="col-md-6">
+                    <h5 class="fw-bold text-primary mb-3">Matrix A</h5>
+                    <div class="d-flex gap-2 mb-3">
+                        <div class="flex-grow-1">
+                            <label class="small text-muted mb-1">Rows</label>
+                            <select class="form-select form-select-sm border-2" id="matrixA-rows">
+                                {% for r in range(2, 4) %}<option value="{{ r }}" {% if r == 3 %}selected{% endif %}>{{ r }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="small text-muted mb-1">Cols</label>
+                            <select class="form-select form-select-sm border-2" id="matrixA-cols">
+                                {% for c in range(2, 4) %}<option value="{{ c }}" {% if c == 3 %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center py-3 bg-light bg-opacity-25 rounded-3 border mb-3 overflow-auto" style="max-height: 300px;">
+                        <div class="matrix-container" id="matrixA-container">
+                            <div class="matrix-grid" id="matrixA-grid"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary w-100 fw-semibold" id="btn-random-A">
+                        <i class="bi bi-dice-5 me-1"></i> Randomize A
+                    </button>
+                </div>
+                
+                <!-- Matrix B Controls -->
+                <div class="col-md-6" id="matrixB-section">
+                    <h5 class="fw-bold text-info mb-3">Matrix B</h5>
+                    <div class="d-flex gap-2 mb-3">
+                        <div class="flex-grow-1">
+                            <label class="small text-muted mb-1">Rows</label>
+                            <select class="form-select form-select-sm border-2" id="matrixB-rows">
+                                {% for r in range(2, 4) %}<option value="{{ r }}" {% if r == 3 %}selected{% endif %}>{{ r }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="small text-muted mb-1">Cols</label>
+                            <select class="form-select form-select-sm border-2" id="matrixB-cols">
+                                {% for c in range(2, 4) %}<option value="{{ c }}" {% if c == 3 %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center py-3 bg-light bg-opacity-25 rounded-3 border mb-3 overflow-auto" style="max-height: 300px;">
+                        <div class="matrix-container" id="matrixB-container">
+                            <div class="matrix-grid" id="matrixB-grid"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary w-100 fw-semibold" id="btn-random-B">
+                        <i class="bi bi-dice-5 me-1"></i> Randomize B
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button class="btn btn-primary-glass w-100 py-3 fs-5" id="btn-calculate">
+                    <i class="bi bi-cpu me-1"></i> Calculate Step-by-Step
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Step-by-Step Output Section -->
+    <div class="col-xl-6">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow h-100 d-flex flex-column">
+            <h4 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                <span>Calculation Output</span>
+                <button class="btn btn-sm btn-outline-secondary d-none no-print d-flex align-items-center gap-1" id="btn-print-pdf">
+                    <i class="bi bi-printer"></i> PDF Export
+                </button>
+            </h4>
+            
+            <!-- Error Alert -->
+            <div class="alert alert-danger d-none glass-panel-no-hover border-start border-danger border-4" role="alert" id="calc-error-alert">
+                <div class="d-flex gap-2 align-items-center">
+                    <i class="bi bi-exclamation-octagon-fill fs-4 text-danger"></i>
+                    <div id="calc-error-msg"></div>
+                </div>
+            </div>
+            
+            <!-- Welcome placeholder screen -->
+            <div class="text-center my-auto py-5" id="output-placeholder">
+                <i class="bi bi-calculator fs-1 text-muted opacity-50 mb-3 d-block"></i>
+                <p class="text-muted fs-5">Select matrices, customize values, and click **Calculate** to see the derivation steps.</p>
+            </div>
+            
+            <!-- Step-by-step container -->
+            <div class="d-none flex-grow-1 overflow-auto pe-2" id="output-steps-container">
+                <div class="step-container" id="steps-list"></div>
+                <hr class="my-4 opacity-25">
+                <div class="p-3 bg-light bg-opacity-25 rounded-3 border mb-3">
+                    <h5 class="fw-bold text-success mb-2">Final Answer</h5>
+                    <div class="mathjax-output p-3 my-2 text-center rounded border" id="final-answer-latex"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/matrix.js') }}"></script>
+{% endblock %}

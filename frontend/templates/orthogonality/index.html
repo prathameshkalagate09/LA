@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Inner Product Spaces & Orthogonality - Linear Algebra Explorer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Inner Product Spaces & Orthogonality</h1>
+        <p class="text-muted">Compute inner products $\langle u,v \rangle$, vector norms $\|u\|$, distances $d(u,v)$, angles, orthogonal projections, and apply the <strong>Gram-Schmidt Orthogonalization Process</strong>.</p>
+    </div>
+</div>
+
+<!-- Tabbed interface -->
+<ul class="nav nav-pills gap-2 mb-4 no-print" id="ortho-tabs">
+    <li class="nav-item"><a class="nav-link active" href="#" data-tab="inner-product">Inner Products & Projections</a></li>
+    <li class="nav-item"><a class="nav-link" href="#" data-tab="gram-schmidt">Gram-Schmidt Process</a></li>
+</ul>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 — INNER PRODUCTS & PROJECTIONS
+══════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-inner-product">
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow">
+            <h4 class="fw-bold mb-3">Inner Product & Projection Setup</h4>
+            
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Operation</label>
+                    <select class="form-select border-2" id="ip-operation">
+                        <option value="inner_product" selected>Inner Product & Norms</option>
+                        <option value="projection">Orthogonal Projection</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Vector Dimension (n)</label>
+                    <select class="form-select border-2" id="ip-dim">
+                        <option value="2">2D</option>
+                        <option value="3" selected>3D</option>
+                        <option value="4">4D</option>
+                        <option value="5">5D</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Vector u and v inputs -->
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <h6 class="fw-bold text-primary mb-2">Vector <em>u</em></h6>
+                    <div id="ip-grid-u" class="d-flex flex-column gap-2"></div>
+                </div>
+                <div class="col-6">
+                    <h6 class="fw-bold text-info mb-2">Vector <em>v</em></h6>
+                    <div id="ip-grid-v" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mb-3">
+                <button class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-ip-random">
+                    <i class="bi bi-dice-5 me-1"></i> Randomize Vectors
+                </button>
+            </div>
+            <button class="btn btn-primary-glass w-100 py-3 fs-5" id="btn-ip-calculate">
+                <i class="bi bi-cpu me-1"></i> Compute Step-by-Step
+            </button>
+        </div>
+    </div>
+
+    <!-- Right Output -->
+    <div class="col-xl-7">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow d-flex flex-column" style="min-height:550px;">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h4 class="fw-bold mb-0">Analysis & Step Derivation</h4>
+                <button class="btn btn-sm btn-outline-secondary d-none no-print" id="btn-ip-print">
+                    <i class="bi bi-printer"></i> PDF Export
+                </button>
+            </div>
+
+            <div class="alert alert-danger d-none border-start border-danger border-4" id="ip-error-alert">
+                <div class="d-flex gap-2 align-items-center">
+                    <i class="bi bi-exclamation-octagon-fill fs-4 text-danger"></i>
+                    <span id="ip-error-msg"></span>
+                </div>
+            </div>
+
+            <div class="text-center my-auto py-5" id="ip-placeholder">
+                <i class="bi bi-intersect fs-1 text-muted opacity-50 d-block mb-3"></i>
+                <p class="text-muted fs-5">Configure vectors $u$ and $v$ and click <strong>Compute Step-by-Step</strong>.</p>
+                <div class="mt-3 p-3 glass-panel-no-hover rounded-3 text-start border">
+                    <p class="small fw-semibold text-muted mb-2">Key Orthogonality Properties:</p>
+                    <div class="mathjax-output text-center rounded py-2">
+                        $$\langle u, v \rangle = 0 \iff u \perp v, \quad \text{proj}_v(u) = \frac{\langle u, v \rangle}{\langle v, v \rangle} v$$
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-none overflow-auto flex-grow-1" id="ip-steps-wrap">
+                <div class="step-container" id="ip-steps-list"></div>
+                <hr class="my-4 opacity-25">
+                <div class="p-3 bg-light bg-opacity-25 rounded-3 border">
+                    <h6 class="fw-bold text-success mb-1">Final Result</h6>
+                    <div class="mathjax-output text-center rounded border p-2" id="ip-final-answer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2 — GRAM-SCHMIDT PROCESS
+══════════════════════════════════════════════ -->
+<div class="tab-content d-none" id="tab-gram-schmidt">
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow">
+            <h4 class="fw-bold mb-3">Gram-Schmidt Orthogonalization</h4>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Number of Vectors (k)</label>
+                    <select class="form-select border-2" id="gs-num-vecs">
+                        {% for k in range(2, 6) %}<option value="{{ k }}" {% if k == 3 %}selected{% endif %}>{{ k }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Dimension (n)</label>
+                    <select class="form-select border-2" id="gs-dim">
+                        <option value="2">2D</option>
+                        <option value="3" selected>3D</option>
+                    </select>
+                </div>
+            </div>
+            <div id="gs-vectors-container" class="d-flex flex-column gap-3 mb-3"></div>
+            <div class="d-flex gap-2 mb-3">
+                <button class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-gs-random">
+                    <i class="bi bi-dice-5 me-1"></i> Randomize Vectors
+                </button>
+            </div>
+            <button class="btn btn-primary-glass w-100 py-3 fs-5" id="btn-gs-calculate">
+                <i class="bi bi-cpu me-1"></i> Orthogonalize
+            </button>
+        </div>
+    </div>
+
+    <!-- Gram-Schmidt Output & Visualization -->
+    <div class="col-xl-7">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow d-flex flex-column" style="min-height:550px;">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h4 class="fw-bold mb-0">Gram-Schmidt Derivation & Visualization</h4>
+                <button class="btn btn-sm btn-outline-secondary d-none no-print" id="btn-gs-print">
+                    <i class="bi bi-printer"></i> PDF Export
+                </button>
+            </div>
+            <div class="alert alert-danger d-none border-start border-danger border-4" id="gs-error-alert">
+                <span id="gs-error-msg"></span>
+            </div>
+            <div class="text-center py-5" id="gs-placeholder">
+                <i class="bi bi-diagram-2 fs-1 text-muted opacity-50 d-block mb-2"></i>
+                <p class="text-muted">Enter linearly independent vectors and click <strong>Orthogonalize</strong>.</p>
+            </div>
+            <div class="d-none overflow-auto flex-grow-1" id="gs-steps-wrap">
+                <div class="step-container" id="gs-steps-list" style="max-height:280px;"></div>
+                <hr class="my-3 opacity-25">
+                <div class="p-3 bg-light bg-opacity-25 rounded-3 border mb-3">
+                    <h6 class="fw-bold text-success mb-1">Orthonormal Basis</h6>
+                    <div class="mathjax-output text-center rounded border p-2" id="gs-final-answer"></div>
+                </div>
+                <div class="plotly-graph-container" id="gs-plotly-chart" style="min-height:280px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orthogonality.js') }}"></script>
+{% endblock %}

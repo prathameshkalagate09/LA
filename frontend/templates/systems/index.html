@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Systems of Linear Equations - Linear Algebra Explorer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Systems of Linear Equations</h1>
+        <p class="text-muted">Solve $Ax = b$ step-by-step using Gauss-Jordan elimination. Handles unique, infinite, and inconsistent solutions.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Inputs -->
+    <div class="col-xl-6">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow h-100">
+            <h4 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                <span>System Setup</span>
+                <span class="badge bg-info fs-6">$Ax = b$</span>
+            </h4>
+
+            <div class="row mb-3 g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Equations (rows)</label>
+                    <select class="form-select border-2" id="sys-rows">
+                        {% for r in range(2, 4) %}<option value="{{ r }}" {% if r == 3 %}selected{% endif %}>{{ r }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Unknowns (cols)</label>
+                    <select class="form-select border-2" id="sys-cols">
+                        {% for c in range(2, 4) %}<option value="{{ c }}" {% if c == 3 %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Operation</label>
+                    <select class="form-select border-2" id="sys-operation">
+                        <option value="solve" selected>Gauss-Jordan Elimination (RREF)</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="my-3 opacity-25">
+
+            <div class="row g-4">
+                <!-- Matrix A -->
+                <div class="col-md-9">
+                    <h5 class="fw-bold text-primary mb-2">Coefficient Matrix <em>A</em></h5>
+                    <div class="overflow-auto text-center py-3 px-2 rounded-3 border" style="max-height: 320px;">
+                        <div class="matrix-container">
+                            <div id="sys-grid-A" class="matrix-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vector b -->
+                <div class="col-md-3">
+                    <h5 class="fw-bold text-danger mb-2">Vector <em>b</em></h5>
+                    <div class="overflow-auto text-center py-3 px-1 rounded-3 border d-flex flex-column align-items-center justify-content-center" style="max-height: 320px;">
+                        <div id="sys-grid-b" class="d-flex flex-column gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-sm btn-outline-secondary fw-semibold flex-grow-1" id="btn-sys-random">
+                    <i class="bi bi-dice-5 me-1"></i> Randomize
+                </button>
+                <button class="btn btn-sm btn-outline-warning fw-semibold flex-grow-1" id="btn-sys-infinite">
+                    <i class="bi bi-infinity me-1"></i> Load Infinite Example
+                </button>
+                <button class="btn btn-sm btn-outline-danger fw-semibold flex-grow-1" id="btn-sys-inconsistent">
+                    <i class="bi bi-x-circle me-1"></i> Load Inconsistent
+                </button>
+            </div>
+
+            <div class="mt-3">
+                <button class="btn btn-primary-glass w-100 py-3 fs-5" id="btn-sys-calculate">
+                    <i class="bi bi-cpu me-1"></i> Solve Step-by-Step
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Output -->
+    <div class="col-xl-6">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow h-100 d-flex flex-column">
+            <h4 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                <span>Solution Output</span>
+                <button class="btn btn-sm btn-outline-secondary d-none no-print" id="btn-sys-print">
+                    <i class="bi bi-printer"></i> PDF Export
+                </button>
+            </h4>
+
+            <div class="alert alert-danger d-none border-start border-danger border-4" id="sys-error-alert">
+                <div class="d-flex gap-2 align-items-center">
+                    <i class="bi bi-exclamation-octagon-fill fs-4 text-danger"></i>
+                    <div id="sys-error-msg"></div>
+                </div>
+            </div>
+
+            <div class="text-center my-auto py-5" id="sys-placeholder">
+                <i class="bi bi-braces-asterisk fs-1 text-muted opacity-50 mb-3 d-block"></i>
+                <p class="text-muted fs-5">Configure your system and click <strong>Solve Step-by-Step</strong>.</p>
+                <div class="mt-3 p-3 glass-panel-no-hover rounded-3 text-start border">
+                    <p class="small fw-semibold text-muted mb-2">Sample System:</p>
+                    <div class="mathjax-output text-center rounded py-2">
+                        $$\begin{cases} 2x + y - z = 8 \\ -3x - y + 2z = -11 \\ -2x + y + 2z = -3 \end{cases}$$
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-none flex-grow-1 overflow-auto pe-1" id="sys-steps-container">
+                <!-- Solution type badge -->
+                <div class="mb-3" id="sys-solution-badge"></div>
+                <div class="step-container" id="sys-steps-list"></div>
+                <hr class="my-4 opacity-25">
+                <div class="p-3 bg-light bg-opacity-25 rounded-3 border">
+                    <h5 class="fw-bold text-success mb-2">Final Answer</h5>
+                    <div class="mathjax-output p-3 text-center rounded border" id="sys-final-answer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/systems.js') }}"></script>
+{% endblock %}

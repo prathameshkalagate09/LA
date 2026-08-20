@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Linear Algebra Explorer - Home{% endblock %}
+
+{% block content %}
+<div class="row align-items-center py-5">
+    <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
+        <h1 class="display-3 fw-bold mb-3" style="line-height: 1.1;">
+            Explore <span class="text-primary">Linear Algebra</span> Step-by-Step
+        </h1>
+        <p class="lead text-muted fs-4 mb-4">
+            An interactive playground to perform matrix calculations, solve systems of equations, and visualize vectors in 2D & 3D with detailed derivations.
+        </p>
+        <div class="d-flex justify-content-center justify-content-lg-start gap-3">
+            <a href="{{ url_for('matrix.index') }}" class="btn btn-primary-glass px-4 py-3 fs-5">
+                <i class="bi bi-play-fill me-1"></i> Get Started
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="glass-panel-no-hover p-4 shadow-lg text-center" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(16px); border-radius: 24px;">
+            <div class="p-3">
+                <h3 class="fw-bold mb-3">Sample Math Derivation</h3>
+                <hr class="my-3 opacity-25">
+                <div class="text-start">
+                    <p class="mb-1 text-muted small">Solving System $Ax = b$ via inverse:</p>
+                    <div class="mathjax-output p-3 my-2 text-center border rounded">
+                        $$x = A^{-1}b$$
+                    </div>
+                    <div class="mathjax-output p-3 my-2 text-center border rounded">
+                        $$\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}^{-1} \begin{bmatrix} 5 \\ 10 \end{bmatrix} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="my-5 opacity-10">
+
+<div class="row g-4 py-5">
+    <div class="col-12 text-center mb-4">
+        <h2 class="fw-bold h1">Interactive Core Modules</h2>
+        <p class="text-muted">Master linear algebra with rigorous computation tools, step-by-step derivations, and visual guides.</p>
+    </div>
+    
+    <!-- Matrix Operations Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card h-100 glass-panel border-0 p-4">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-3 d-inline-block bg-primary bg-opacity-10 p-3 rounded-3 text-primary">
+                    <i class="bi bi-grid-3x3 fs-2"></i>
+                </div>
+                <h4 class="card-title fw-bold mb-3">Matrix Operations</h4>
+                <p class="card-text text-muted flex-grow-1">
+                    Calculate addition, products, transposes, inverses, trace, and adjoint matrices with step-by-step derivations.
+                </p>
+                <a href="{{ url_for('matrix.index') }}" class="btn btn-outline-primary border-2 mt-3 w-100 fw-semibold align-self-end">
+                    Explore Matrices <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Systems of Equations Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card h-100 glass-panel border-0 p-4">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-3 d-inline-block bg-info bg-opacity-10 p-3 rounded-3 text-info">
+                    <i class="bi bi-braces-asterisk fs-2"></i>
+                </div>
+                <h4 class="card-title fw-bold mb-3">Systems of Equations</h4>
+                <p class="card-text text-muted flex-grow-1">
+                    Solve systems of equations using Gauss-Jordan elimination (RREF) with step-by-step pivots.
+                </p>
+                <a href="{{ url_for('systems.index') }}" class="btn btn-outline-info border-2 mt-3 w-100 fw-semibold align-self-end">
+                    Solve Systems <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vector Operations Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card h-100 glass-panel border-0 p-4">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-3 d-inline-block bg-success bg-opacity-10 p-3 rounded-3 text-success">
+                    <i class="bi bi-arrow-up-right fs-2"></i>
+                </div>
+                <h4 class="card-title fw-bold mb-3">Vectors & Subspaces</h4>
+                <p class="card-text text-muted flex-grow-1">
+                    Perform vector products, linear combinations, spans, bases, Gram-Schmidt orthogonalization, and 2D/3D charts.
+                </p>
+                <a href="{{ url_for('vectors.index') }}" class="btn btn-outline-success border-2 mt-3 w-100 fw-semibold align-self-end">
+                    Explore Vectors <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Second row: Transformations, Determinants, Orthogonality -->
+<div class="row g-4 pb-5 justify-content-center">
+    <!-- Linear Transformations Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card h-100 glass-panel border-0 p-4">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-3 d-inline-block bg-warning bg-opacity-10 p-3 rounded-3 text-warning">
+                    <i class="bi bi-arrow-left-right fs-2"></i>
+                </div>
+                <h4 class="card-title fw-bold mb-3">Linear Transformations</h4>
+                <p class="card-text text-muted flex-grow-1">
+                    Verify linearity step-by-step by checking additivity and homogeneity for $T(x)=Mx$ with visual vector plots.
+                </p>
+                <a href="{{ url_for('transformations.index') }}" class="btn btn-outline-warning border-2 mt-3 w-100 fw-semibold align-self-end">
+                    Analyze Transformations <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Determinants Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card h-100 glass-panel border-0 p-4">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-3 d-inline-block bg-danger bg-opacity-10 p-3 rounded-3 text-danger">
+                    <i class="bi bi-calculator fs-2"></i>
+                </div>
+                <h4 class="card-title fw-bold mb-3">Determinants</h4>
+                <p class="card-text text-muted flex-grow-1">
+                    Solve systems $Ax = b$ step-by-step using Cramer's Rule.
+                </p>
+                <a href="{{ url_for('determinants.index') }}" class="btn btn-outline-danger border-2 mt-3 w-100 fw-semibold align-self-end">
+                    Explore Determinants <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inner Product Spaces & Orthogonality Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="card h-100 glass-panel border-0 p-4">
+            <div class="card-body d-flex flex-column">
+                <div class="mb-3 d-inline-block bg-purple bg-opacity-10 p-3 rounded-3 text-primary" style="background-color: rgba(147, 51, 234, 0.1) !important; color: #9333ea !important;">
+                    <i class="bi bi-intersect fs-2"></i>
+                </div>
+                <h4 class="card-title fw-bold mb-3">Inner Product & Orthogonality</h4>
+                <p class="card-text text-muted flex-grow-1">
+                    Compute inner products $\langle u,v \rangle$, vector norms, distances, angles, projections, and apply Gram-Schmidt orthogonalization.
+                </p>
+                <a href="{{ url_for('orthogonality.index') }}" class="btn btn-outline-primary border-2 mt-3 w-100 fw-semibold align-self-end" style="color: #9333ea; border-color: #9333ea;">
+                    Explore Orthogonality <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

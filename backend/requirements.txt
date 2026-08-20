@@ -1,0 +1,6 @@
+Flask
+Flask-SQLAlchemy
+sympy
+numpy
+scipy
+werkzeug

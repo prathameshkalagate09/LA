@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Vector Operations & Subspaces - Linear Algebra Explorer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Vector Operations</h1>
+        <p class="text-muted">Explore vector algebra.</p>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 — BASIC VECTOR OPERATIONS
+══════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-basic-ops">
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow">
+            <h4 class="fw-bold mb-3">Setup</h4>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Dimension</label>
+                    <select class="form-select border-2" id="vec-dim">
+                        <option value="2">2D</option>
+                        <option value="3" selected>3D</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Operation</label>
+                    <select class="form-select border-2" id="vec-operation">
+                        <option value="addition">u + v (Addition)</option>
+                        <option value="subtraction">u - v (Subtraction)</option>
+                        <option value="dot_product">u · v (Dot Product)</option>
+                        <option value="cross_product">u × v (Cross Product)</option>
+                        <option value="magnitude">‖u‖ (Magnitude of u)</option>
+                        <option value="angle">Angle Between u and v</option>
+                        <option value="scalar_mult">k · u (Scalar Mult)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3" id="scalar-row" style="display:none!important">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Scalar k</label>
+                    <input type="text" class="form-control border-2" id="vec-scalar" value="2">
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="fw-bold text-primary">Vector u</h6>
+                    <div id="vec-u-inputs" class="d-flex flex-column gap-2"></div>
+                </div>
+                <div class="col-md-6" id="vec-v-section">
+                    <h6 class="fw-bold text-info">Vector v</h6>
+                    <div id="vec-v-inputs" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-vec-random">
+                    <i class="bi bi-dice-5 me-1"></i> Randomize
+                </button>
+            </div>
+            <button class="btn btn-primary-glass w-100 py-3 fs-5 mt-3" id="btn-vec-calculate">
+                <i class="bi bi-cpu me-1"></i> Calculate
+            </button>
+        </div>
+    </div>
+
+    <div class="col-xl-7">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow d-flex flex-column" style="min-height: 550px;">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h4 class="fw-bold mb-0">Output</h4>
+                <button class="btn btn-sm btn-outline-secondary d-none no-print" id="btn-vec-print"><i class="bi bi-printer"></i> PDF</button>
+            </div>
+            <div class="alert alert-danger d-none border-start border-danger border-4" id="vec-error-alert">
+                <div class="d-flex gap-2 align-items-center">
+                    <i class="bi bi-exclamation-octagon-fill fs-4 text-danger"></i>
+                    <span id="vec-error-msg"></span>
+                </div>
+            </div>
+            <div class="text-center my-auto py-4" id="vec-placeholder">
+                <i class="bi bi-arrow-up-right-circle fs-1 text-muted opacity-50 mb-2 d-block"></i>
+                <p class="text-muted fs-5">Configure vectors and click <strong>Calculate</strong>.</p>
+            </div>
+            <div class="d-none" id="vec-steps-wrap">
+                <div class="step-container overflow-auto" id="vec-steps-list" style="max-height: 260px;"></div>
+                <hr class="my-3 opacity-25">
+                <div class="p-3 bg-light bg-opacity-25 rounded-3 border mb-3">
+                    <h6 class="fw-bold text-success mb-1">Result</h6>
+                    <div class="mathjax-output text-center rounded border p-2" id="vec-final-answer"></div>
+                </div>
+                <!-- Plotly Canvas -->
+                <div class="plotly-graph-container" id="vec-plotly-chart" style="min-height:300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!--══════════════════════════════════════════════
+     TAB 2 — VECTOR SPACES
+══════════════════════════════════════════════ -->
+
+<!--
+<div class="tab-content d-none" id="tab-spaces">
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow">
+            <h4 class="fw-bold mb-3">Vector Space Analysis</h4>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Operation</label>
+                    <select class="form-select border-2" id="space-operation">
+                        <option value="linear_combination">Linear Combinations</option>
+                        <option value="span">Span</option>
+                        <option value="subspace">Subspace</option>
+                        <option value="row_column_space">Row Space & Column Space</option>
+                        <option value="basis_dimension">Basis & Dimension</option>
+                        <option value="linear_independence" selected>Linear Independence Test</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Rows</label>
+                    <select class="form-select border-2" id="space-rows">
+                        {% for r in range(2, 7) %}<option value="{{ r }}" {% if r == 3 %}selected{% endif %}>{{ r }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Cols</label>
+                    <select class="form-select border-2" id="space-cols">
+                        {% for c in range(2, 7) %}<option value="{{ c }}" {% if c == 3 %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row g-3 mb-3 d-none" id="target-vector-container">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Target Vector w (Optional for Span / Linear Combination)</label>
+                    <div id="space-target-vector" class="d-flex gap-2"></div>
+                </div>
+            </div>
+            <div class="overflow-auto text-center py-3 rounded-3 border mb-3" style="max-height:300px;">
+                <div class="matrix-container">
+                    <div id="space-grid" class="matrix-grid"></div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mb-3">
+                <button class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-space-random">
+                    <i class="bi bi-dice-5 me-1"></i> Randomize
+                </button>
+            </div>
+            <button class="btn btn-primary-glass w-100 py-3 fs-5" id="btn-space-calculate">
+                <i class="bi bi-cpu me-1"></i> Analyze
+            </button>
+        </div>
+    </div>
+    <div class="col-xl-7">
+        <div class="card glass-panel-no-hover border-0 p-4 shadow" style="min-height:550px;">
+            <h4 class="fw-bold mb-3">Analysis Output</h4>
+            <div class="alert alert-danger d-none border-start border-danger border-4" id="space-error-alert">
+                <span id="space-error-msg"></span>
+            </div>
+            <div class="text-center py-5" id="space-placeholder">
+                <i class="bi bi-diagram-3 fs-1 text-muted opacity-50 d-block mb-2"></i>
+                <p class="text-muted">Configure and click Analyze.</p>
+            </div>
+            <div class="d-none overflow-auto" id="space-steps-wrap">
+                <div class="step-container" id="space-steps-list"></div>
+                <hr class="my-3 opacity-25">
+                <div class="p-3 bg-light bg-opacity-25 rounded-3 border">
+                    <h6 class="fw-bold text-success mb-1">Summary</h6>
+                    <div class="mathjax-output text-center rounded border p-2" id="space-final-answer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div> -->
+
+
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vectors.js') }}"></script>
+{% endblock %}
